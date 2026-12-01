@@ -268,14 +268,19 @@ export function SkillPolicyPage(props) {
 
   // 技能列表：已选的排前面，其余按目录顺序。已选的一律可点掉，即使目录里没有它
   // （那种名字单独在下面点出来，但也要能在这里删掉）。
+  // 顺序固定：不在目录里的名字在前，其余按目录原序。
+  //
+  // 曾经把"已勾选的"排到最前。后果是点一下列表靠后的技能，它立刻跳到顶部，
+  // 下面的条目整体上移，用户看到的是"视野弹回最上面"——要连选几项就得反复找
+  // 位置、反复拉滚动条。勾选状态本来就由左侧的勾和右侧的「已遮蔽／可见」表达，
+  // 不需要再靠位置表达一遍。
   const ordered = catalog === undefined
     ? form.skills.map(name => ({ name, description: '', modelInvocable: true }))
     : [
         ...form.skills
           .filter(name => !known.has(name))
           .map(name => ({ name, description: '', modelInvocable: true, absent: true })),
-        ...catalog.filter(entry => chosen.has(entry.name)),
-        ...catalog.filter(entry => !chosen.has(entry.name)),
+        ...catalog,
       ]
 
   const skillRows = ordered.length === 0

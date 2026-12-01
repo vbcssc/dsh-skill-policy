@@ -688,3 +688,57 @@ test('技能行内开关与隐藏开关互不影响', async () => {
   const payload = JSON.parse(calls.commands[0].line.replace('/skill-policy set ', ''))
   assert.deepEqual(payload, { skills: ['alpha'], reloadSkills: { alpha: false } })
 })
+
+
+test('点选技能后列表顺序不变（勾选项不会跳到顶部）', async () => {
+  // 回归：曾经把已勾选的排在最前，于是点列表靠后的技能会让它跳到顶部、
+  // 其余条目整体上移，看起来像"视野弹回最上面"。连选几项就得反复拉滚动条。
+  const { React, tree, rerender } = await openPage({
+    config: { text: 'mode: deny\nskills: []\n' },
+    skills: [
+      { name: 'alpha', description: 'a', modelInvocable: true },
+      { name: 'beta', description: 'b', modelInvocable: true },
+      { name: 'gamma', description: 'c', modelInvocable: true },
+    ],
+    rootPrefix: '.',
+  })
+  const before = findAll(tree, 'data-skill-policy-skill').map(b => b.props['data-skill-policy-skill'])
+  assert.deepEqual(before, ['alpha', 'beta', 'gamma'])
+
+  // 点最后一项。
+  const gamma = findAll(tree, 'data-skill-policy-skill')
+    .find(b => b.props['data-skill-policy-skill'] === 'gamma')
+  gamma.props.onClick()
+  await settle(React, rerender)
+
+  const after = findAll(rerender(), 'data-skill-policy-skill').map(b => b.props['data-skill-policy-skill'])
+  assert.deepEqual(after, ['alpha', 'beta', 'gamma'], '顺序不该因为勾选而改变')
+})
+
+test('多个技能都被勾选后，顺序仍是目录原序', async () => {
+  const { React, tree, rerender } = await openPage({
+    config: { text: 'mode: deny\nskills:\n  - gamma\n  - alpha\n' },
+    skills: [
+      { name: 'alpha', description: 'a', modelInvocable: true },
+      { name: 'beta', description: 'b', modelInvocable: true },
+      { name: 'gamma', description: 'c', modelInvocable: true },
+    ],
+    rootPrefix: '.',
+  })
+  // 配置里的名单顺序（gamma 在前）不该影响目录里的显示顺序。
+  const order = findAll(tree, 'data-skill-policy-skill').map(b => b.props['data-skill-policy-skill'])
+  assert.deepEqual(order, ['alpha', 'beta', 'gamma'])
+})
+
+test('目录里不存在的名单项排在最前，且不影响其余顺序', async () => {
+  const { tree } = await openPage({
+    config: { text: 'mode: deny\nskills:\n  - zzz-typo\n' },
+    skills: [
+      { name: 'alpha', description: 'a', modelInvocable: true },
+      { name: 'beta', description: 'b', modelInvocable: true },
+    ],
+    rootPrefix: '.',
+  })
+  const order = findAll(tree, 'data-skill-policy-skill').map(b => b.props['data-skill-policy-skill'])
+  assert.deepEqual(order, ['zzz-typo', 'alpha', 'beta'])
+})
