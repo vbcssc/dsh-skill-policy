@@ -1,0 +1,56 @@
+{
+  "name": "dsh-skill-policy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "按工作区隐藏指定技能：在项目根的 .dsh/skill-policy/config.yml 里写 deny/allow 名单，名单内的技能对本工作区的模型与用户命令都不可见。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "skill",
+    "skill-policy",
+    "workspace-config"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./command": "./src/command.js",
+    "./config": "./src/config.js",
+    "./yaml": "./src/yaml.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
+  },
+  "files": [
+    "src",
+    "lib",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "pretest": "node scripts/build-client.mjs",
+    "test": "node --test test/config.test.mjs test/yaml.test.mjs test/policy.integration.mjs test/command.test.mjs test/client.test.mjs test/tokens.test.mjs test/origin.test.mjs test/reload.test.mjs",
+    "test:mount": "node --test test/mount.integration.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}

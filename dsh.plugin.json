@@ -1,0 +1,11 @@
+{
+  "name": "dsh-skill-policy",
+  "description": "按工作区隐藏指定技能：在项目根的 .dsh/skill-policy/config.yml 里写 deny/allow 名单；可选择在上下文压缩后重新加载已加载过的技能，既支持全局开关，也支持逐个技能覆盖。配置可从右侧栏面板编辑。",
+  "version": "0.1.0",
+  "entry": {
+    "name": "dsh-skill-policy",
+    "inject": [
+      "skills"
+    ]
+  }
+}

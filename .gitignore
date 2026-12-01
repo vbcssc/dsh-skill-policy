@@ -1,0 +1,19 @@
+node_modules/
+*.log
+
+# 测试/调试产物
+.tmp/
+_artifacts/
+.probe*
+
+# 编辑器与系统的残留
+*.bak
+*.save
+.DS_Store
+
+# 凭证
+.env
+.npmrc
+
+# 注意：lib/client.js 是构建产物，但**必须提交**。
+# 桌面版以 link: 安装本包，运行时直接读 lib/client.js，不跑构建脚本。
