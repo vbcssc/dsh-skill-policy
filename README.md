@@ -23,7 +23,7 @@
 
 ```jsonc
 // ~/.dsh/profiles/desktop/package.json → dependencies
-"dsh-skill-policy": "link:D:/docker_and_big_models/开源仓库-分析区/dsh-skill-policy"
+"dsh-skill-policy": "link:<本仓库在你机器上的绝对路径>"
 ```
 
 ```jsonc
@@ -178,7 +178,7 @@ Cordis 对未声明 `inject` 的服务属性读取会直接抛错，而替身 ct
 这组测试要用 dsh 源码树的依赖，在 deepseek-harness 目录下跑：
 
 ```sh
-node --import tsx/esm --test "D:/docker_and_big_models/开源仓库-分析区/dsh-skill-policy/test/mount.integration.mjs"
+node --import tsx/esm --test "<本仓库绝对路径>/test/mount.integration.mjs"
 ```
 
 ---

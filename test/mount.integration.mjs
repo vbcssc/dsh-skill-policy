@@ -13,11 +13,14 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const POLICY_ENTRY = 'file:///D:/docker_and_big_models/%E5%BC%80%E6%BA%90%E4%BB%93%E5%BA%93-%E5%88%86%E6%9E%90%E5%8C%BA/dsh-skill-policy/src/index.js'
-const COMMAND_ENTRY = 'file:///D:/docker_and_big_models/%E5%BC%80%E6%BA%90%E4%BB%93%E5%BA%93-%E5%88%86%E6%9E%90%E5%8C%BA/dsh-skill-policy/src/command.js'
+// 从本文件位置推导入口，不写死绝对路径：clone 到别处也要能跑。
+const HERE = dirname(fileURLToPath(import.meta.url))
+const POLICY_ENTRY = pathToFileURL(join(HERE, '..', 'src', 'index.js')).href
+const COMMAND_ENTRY = pathToFileURL(join(HERE, '..', 'src', 'command.js')).href
 
 /**
  * 起一个真实 Context，装上技能注册表与文件系统 provider，再装本插件。
